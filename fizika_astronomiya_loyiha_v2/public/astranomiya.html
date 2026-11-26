@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astronomiya 3D Observatoriyasi & AI (11-Sinf)</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="lab-body astro-theme">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <a href="index.html" class="back-btn">← Bosh Menyu</a>
+      <div class="brand-logo">🪐</div>
+      <div>
+        <h1>ASTRONOMIYA <span>OBSERVATORIYASI</span></h1>
+        <p>11-Sinf Realistik 3D Koinot, Tutilishlar, Galaktika, Darslik va AI</p>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <a href="fizika.html" class="switch-dept-btn">⚡ Fizikaga O'tish</a>
+      <div class="stat-pill">
+        <span class="stat-label">Unvon</span>
+        <span class="stat-val" id="userRank">Yosh Tadqiqotchi</span>
+      </div>
+      <div class="stat-pill xp-pill">
+        <span class="stat-label">XP Ball</span>
+        <span class="stat-val" id="userXP">0 XP</span>
+      </div>
+      <button class="btn-settings" onclick="openApiModal()">🔑 AI Kalit</button>
+    </div>
+  </header>
+
+  <!-- Sub Navigation Tabs -->
+  <nav class="sub-nav">
+    <button class="tab-btn active" data-tab="tab-universe" onclick="switchTab('tab-universe')">🌍 Realistik 3D Koinot & Tutilishlar</button>
+    <button class="tab-btn" data-tab="tab-planets" onclick="switchTab('tab-planets')">🪐 Sayyoralar Ensiklopediyasi</button>
+    <button class="tab-btn" data-tab="tab-kepler" onclick="switchTab('tab-kepler')">🛰️ Kepler Qonunlari & Kosmik Tezlik</button>
+    <button class="tab-btn" data-tab="tab-astro-book" onclick="switchTab('tab-astro-book')">📚 11-Sinf Astronomiya Darsligi</button>
+    <button class="tab-btn" data-tab="tab-astro-ai" onclick="switchTab('tab-astro-ai')">🤖 AI Astronom</button>
+    <button class="tab-btn" data-tab="tab-astro-games" onclick="switchTab('tab-astro-games')">🚀 Kosmik O'yinlar</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- TAB 1: REALISTIK 3D KOINOT & TUTILISHLAR -->
+    <section id="tab-universe" class="tab-panel active">
+      <div class="split-layout">
+        <div class="canvas-wrapper">
+          <div id="astro3DContainer" class="three-box"></div>
+          <div class="canvas-overlay-top">
+            <span class="live-badge" id="astroSceneBadge">🌍 REALISTIK 3D: Quyosh va Oy Tutilishi Simulyatori</span>
+          </div>
+          <div class="canvas-overlay-bottom" id="eclipseStatusBanner">
+            Holat: Oy orbitasini o'zgartiring yoki "To'liq Quyosh Tutilishi" tugmasini bosing
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <h3>🔭 3D Koinot Sahnasi Boshqaruvi</h3>
+          <div class="control-group">
+            <label>3D Ko'rinish Rejimi:</label>
+            <div class="btn-col">
+              <button class="mode-btn active" id="btnSceneEclipse" onclick="setAstroScene('eclipse')">🌑 Quyosh va Oy Tutilishi (Yer–Oy–Quyosh)</button>
+              <button class="mode-btn" id="btnSceneSolar" onclick="setAstroScene('solar')">☀️ To'liq Quyosh Tizimi (8 ta Sayyora)</button>
+              <button class="mode-btn" id="btnSceneGalaxy" onclick="setAstroScene('galaxy')">🌌 Somon Yo'li Galaktikasi (24 000 Yulduz)</button>
+            </div>
+          </div>
+
+          <!-- Eclipse Controls -->
+          <div id="eclipseControlsBox">
+            <div class="control-group">
+              <label>Oyning Orbita Burchagi: <span id="moonAngleVal">0°</span></label>
+              <input type="range" id="moonOrbitSlider" min="0" max="360" step="1" value="0" oninput="updateEclipseFromSlider()" />
+            </div>
+            <div class="btn-row">
+              <button class="action-btn" onclick="setPresetEclipse(0)">🌑 Quyosh Tutilishi (0°)</button>
+              <button class="action-btn" onclick="setPresetEclipse(180)">🌕 Oy Tutilishi (180°)</button>
+            </div>
+            <div class="control-group checkbox-row" style="margin-top:10px;">
+              <label><input type="checkbox" id="autoMoonOrbit" onchange="toggleAutoMoon()" /> Oyni avtomatik aylantirish</label>
+              <label><input type="checkbox" id="showShadowCone" checked onchange="updateEclipseFromSlider()" /> Umbra / Penumbra soya konusini ko'rsatish</label>
+            </div>
+            <div class="info-box">
+              <h4>🌑 Tutilishlar Mexanizmi:</h4>
+              <p><strong>0° (Yangi Oy):</strong> Oy Quyosh va Yer orasiga tushadi, Oyning Umbra soyasi Yer sirtiga tushib <em>To'liq Quyosh tutilishi</em> hosil bo'ladi.<br>
+              <strong>180° (To'lin Oy):</strong> Yer soyasi Oyga tushadi va atmosfera nurlari tufayli Oy qizg'ish tusga (<em>"Qonli Oy"</em>) kiradi.</p>
+            </div>
+          </div>
+
+          <!-- Solar System Controls -->
+          <div id="solarControlsBox" style="display:none;">
+            <div class="control-group">
+              <label>Orbital Tezlik: <span id="solarSpeedVal">1.0</span>x</label>
+              <input type="range" id="solarSpeedSlider" min="0" max="5" step="0.2" value="1.0" />
+            </div>
+            <div class="control-group">
+              <label>Kamerani Sayyoraga Yo'naltirish:</label>
+              <select id="planetFocusSelect" onchange="focusOnPlanet(this.value)">
+                <option value="overview">🌌 Umumiy Ko'rinish</option>
+                <option value="0">☿ Merkuriy</option>
+                <option value="1">♀ Venera</option>
+                <option value="2">🌍 Yer (Atmosfera & Bulutlar)</option>
+                <option value="3">♂ Mars</option>
+                <option value="4">♃ Yupiter</option>
+                <option value="5">♄ Saturn (Halqalari)</option>
+                <option value="6">♅ Uran</option>
+                <option value="7">♆ Neptun</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Galaxy Controls -->
+          <div id="galaxyControlsBox" style="display:none;">
+            <div class="info-box">
+              <h4>🌌 Somon Yo'li (Milky Way)</h4>
+              <p>Diametri: <strong>~100 000 yorug'lik yili</strong><br>
+              Yulduzlar soni: <strong>200–400 milliard</strong><br>
+              Markazida: <strong>Sagittarius A*</strong> o'ta massiv qora tuynugi joylashgan. Quyosh sistemasi markazdan ~26 000 yorug'lik yili uzoqlikda.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: SAYYORALAR ENSIKLOPEDIYASI -->
+    <section id="tab-planets" class="tab-panel">
+      <div class="section-header">
+        <h2>🪐 Quyosh Tizimi Sayyoralari va Osmon Jismlari Pasporti</h2>
+        <p>11-sinf Astronomiya kursi bo'yicha barcha 8 sayyora, Quyosh va Oyning aniq fizik parametrlari.</p>
+      </div>
+      <div id="planetsCardsGrid" class="planets-grid"></div>
+    </section>
+
+    <!-- TAB 3: KEPLER QONUNLARI & KOSMIK TEZLIK -->
+    <section id="tab-kepler" class="tab-panel">
+      <div class="split-layout">
+        <div class="canvas-wrapper">
+          <canvas id="keplerCanvas" width="820" height="480"></canvas>
+          <div class="formula-overlay">
+            <h4>Keplerning I va II Qonunlari (Elliptik Orbita)</h4>
+            <div class="math-eq">T₁² / T₂² = a₁³ / a₂³ &nbsp;|&nbsp; v₁ = √(G·M / R) = 7.9 km/s</div>
+            <p id="keplerTelemetry">Perihelion tezligi: 30.3 km/s | Afelion tezligi: 29.3 km/s</p>
+          </div>
+        </div>
+        <aside class="control-panel">
+          <h3>🛰️ Orbita Parametrlari</h3>
+          <div class="control-group">
+            <label>Orbita Eksentrisiteti (e): <span id="eccVal">0.45</span></label>
+            <input type="range" id="eccSlider" min="0.02" max="0.78" step="0.02" value="0.45" />
+          </div>
+          <div class="control-group">
+            <label>Katta Yarim O'q (a): <span id="semiMajorVal">1.5</span> a.b.</label>
+            <input type="range" id="semiMajorSlider" min="0.8" max="2.5" step="0.1" value="1.5" />
+          </div>
+          <div class="info-box">
+            <h4>📐 Kosmik Tezliklar (Yer uchun):</h4>
+            <p>• <strong>1-kosmik tezlik (v₁):</strong> 7.9 km/s (Sun'iy yo'ldosh orbitasi)<br>
+            • <strong>2-kosmik tezlik (v₂):</strong> 11.2 km/s (Yer tortishishini yengish)<br>
+            • <strong>3-kosmik tezlik (v₃):</strong> 16.7 km/s (Quyosh sistemasidan chiqish)</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 4: 11-SINF ASTRONOMIYA DARSLIGI -->
+    <section id="tab-astro-book" class="tab-panel">
+      <div class="section-header">
+        <h2>📚 11-Sinf Astronomiya Darsligi Mundarijasi</h2>
+        <p>O'zbekiston umumta'lim maktablarining 11-sinf Astronomiya dasturidagi barcha 5 bob va mavzular.</p>
+      </div>
+      <div id="astroChaptersList" class="chapters-grid"></div>
+    </section>
+
+    <!-- TAB 5: AI ASTRONOM -->
+    <section id="tab-astro-ai" class="tab-panel">
+      <div class="ai-container">
+        <div class="ai-header">
+          <div>
+            <h3>🤖 Gemini AI Astronom Maslahatchi</h3>
+            <p>Osmon sferasi, Kepler qonunlari, yulduzlar evolyutsiyasi yoki galaktikalar haqida savol bering.</p>
+          </div>
+          <div class="quick-prompts">
+            <button onclick="askQuickAstro('Keplerning 3 ta qonunini sodda misollar va formulalar bilan tushuntirib bering.')">🪐 Kepler qonunlari</button>
+            <button onclick="askQuickAstro('Yulduzlar evolyutsiyasida Oq mitti, Neytron yulduz va Qora tuynuk qanday hosil bo‘ladi?')">⭐ Yulduzlar evolyutsiyasi</button>
+            <button onclick="askQuickAstro('Mirzo Ulug‘bekning Ziji Jadidi Ko‘ragoniy asari va Maydanak observatoriyasi haqida ma’lumot bering.')">🔭 O'zbekiston astronomiyasi</button>
+          </div>
+        </div>
+        <div class="chat-box" id="astroChatBox">
+          <div class="msg ai-msg">Assalomu alaykum! Men <strong>11-sinf Astronomiya AI Ustoz</strong>man. Sayyoralar harakati, yulduz kattaliklari, Quyosh tuzilishi yoki Xabbl qonuni bo'yicha savolingizni bering!</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="astroChatInput" placeholder="Astronomiya savolini yozing..." onkeypress="if(event.key==='Enter') sendAstroChat()" />
+          <button class="btn-primary" onclick="sendAstroChat()">Yuborish ➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: KOSMIK O'YINLAR -->
+    <section id="tab-astro-games" class="tab-panel">
+      <div class="games-two-col">
+        <!-- Game 1: Rocket Launch -->
+        <div class="game-container">
+          <div class="game-header">
+            <h3>🚀 1-Kosmik Tezlik Missiyasi</h3>
+            <p>Raketani barqaror orbitaga chiqarish uchun to'g'ri tezlikni (<strong>7.9 km/s</strong> atrofida) tanlang!</p>
+          </div>
+          <canvas id="rocketGameCanvas" width="440" height="280"></canvas>
+          <div class="rocket-controls">
+            <label>Uchirish tezligi: <strong id="launchSpeedLabel">7.9</strong> km/s</label>
+            <input type="range" id="launchSpeedSlider" min="4.0" max="13.0" step="0.1" value="7.9" oninput="document.getElementById('launchSpeedLabel').innerText=this.value" />
+            <button class="btn-primary" onclick="launchRocketGame()">🚀 Raketani Uchirish (+40 XP)</button>
+            <p id="rocketGameStatus" class="game-status">Holat: Startga tayyor!</p>
+          </div>
+        </div>
+
+        <!-- Game 2: Planet Riddle -->
+        <div class="game-container">
+          <div class="game-header">
+            <h3>🪐 Sayyoralar Topishmog'i</h3>
+            <p>Tavsif bo'yicha sayyorani toping va <strong>+25 XP</strong> oling!</p>
+          </div>
+          <div class="quiz-card">
+            <div class="quiz-progress" id="astroQuizMeta">Topishmoq 1 / 8</div>
+            <h4 id="astroQuizQuestion">Yuklanmoqda...</h4>
+            <div class="quiz-options" id="astroQuizOptions"></div>
+            <div class="quiz-feedback" id="astroQuizFeedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Modal -->
+  <div class="modal-overlay" id="apiModal">
+    <div class="modal-box">
+      <h3>🔑 Google Gemini AI Kalitini Ulash</h3>
+      <p>AI Ustoz ishlashi uchun Gemini API kalitingizni kiriting:</p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeApiModal()">Yopish</button>
+        <button class="btn-primary" onclick="saveApiKey()">Saqlash</button>
+      </div>
+      <p class="api-note" id="apiStatusNote"></p>
+    </div>
+  </div>
+
+  <script src="data/curriculum.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/astronomy.js"></script>
+</body>
+</html>

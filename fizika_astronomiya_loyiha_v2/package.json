@@ -1,0 +1,16 @@
+{
+  "name": "fizika-astronomiya-3d-ai-bot",
+  "version": "2.0.0",
+  "description": "10-11-sinf Fizika va Astronomiya 3D & AI Laboratoriyasi (Telegram Bot + Mini App)",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "dev": "node --watch bot.js"
+  },
+  "dependencies": {
+    "@google/genai": "^0.1.2",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "grammy": "^1.30.0"
+  }
+}

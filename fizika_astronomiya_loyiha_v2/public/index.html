@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fizika va Astronomiya 3D & AI Laboratoriyasi (10–11-Sinf)</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body class="portal-body">
+  <div class="stars-bg"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">⚛️</div>
+      <div>
+        <h1>FIZIKA & ASTRONOMIYA <span>3D + AI</span></h1>
+        <p id="welcomeSub">10–11-Sinf Interaktiv Ilmiy Laboratoriya va O'yin Platformasi</p>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat-pill">
+        <span class="stat-label">Daraja / Unvon</span>
+        <span class="stat-val" id="userRank">Yosh Tadqiqotchi</span>
+      </div>
+      <div class="stat-pill xp-pill">
+        <span class="stat-label">XP Ball</span>
+        <span class="stat-val" id="userXP">0 XP</span>
+      </div>
+      <button class="btn-settings" id="tgSyncBtn" style="display:none;" onclick="syncXPToTelegram()">📤 Botga Yuborish</button>
+      <button class="btn-settings" onclick="openApiModal()">🔑 Gemini AI</button>
+    </div>
+  </header>
+
+  <main class="portal-container">
+    <section class="hero-intro">
+      <span class="badge">O'zbekiston Maktab Dasturi (10–11-Sinf)</span>
+      <h2>Qaysi Ilmiy Laboratoriyaga Kiramiz?</h2>
+      <p>Fizika va Astronomiya bo'limlari alohida mustaqil laboratoriyalarga ajratilgan. Har bir bo'limda realistik 3D simulyatorlar, jonli formulalar animatsiyasi, 11-sinf darslik boblari, Gemini AI Ustoz va XP o'yinlari mavjud.</p>
+    </section>
+
+    <div class="portal-grid">
+      <div class="portal-card physics-card" onclick="location.href='fizika.html'">
+        <div class="card-glow physics-glow"></div>
+        <div class="card-header">
+          <div class="card-icon">⚡</div>
+          <span class="card-tag">10–11-SINF FIZIKA</span>
+        </div>
+        <h3>FIZIKA LABORATORIYASI</h3>
+        <p class="card-desc">Taktil 3D magnitlar va kompaslar, elektromagnit solenoid, 7 ta jonli formula animatsiyasi, 11-sinf darslik mundarijasi, AI masala yechuvchi va viktorinalar.</p>
+        <ul class="feature-list">
+          <li>🧲 <strong>Taktil 3D Magnit & Solenoid:</strong> Magnitlarni ushlab sudrash, N↔S qutb almashtirish, tortishish/itarilish va 3D kompaslar</li>
+          <li>📐 <strong>7 ta Jonli Formula Animatsiyasi:</strong> Tomson LC konturi, Fotoeffekt, Yupqa linza, Radioaktiv yemirilish, Mayatnik, Ideal gaz, Om qonuni</li>
+          <li>📚 <strong>11-Sinf Fizika Darsligi:</strong> Barcha 5 bob va mavzular + AI konspekt</li>
+          <li>🎮 <strong>Fizika O'yinlari & AI Ustoz:</strong> Tezkor formula viktorinasi va masalalar yechimi</li>
+        </ul>
+        <div class="card-footer">
+          <span class="enter-btn">Fizika Bo'limiga Kirish →</span>
+        </div>
+      </div>
+
+      <div class="portal-card astro-card" onclick="location.href='astranomiya.html'">
+        <div class="card-glow astro-glow"></div>
+        <div class="card-header">
+          <div class="card-icon">🪐</div>
+          <span class="card-tag">11-SINF ASTRONOMIYA</span>
+        </div>
+        <h3>ASTRONOMIYA OBSERVATORIYASI</h3>
+        <p class="card-desc">Fotorealistik Yer va 8 ta sayyora, Quyosh va Oy tutilishlarini 3D boshqarish, Somon Yo'li galaktikasi, Kepler orbitasi va kosmik missiya o'yinlari.</p>
+        <ul class="feature-list">
+          <li>🌑 <strong>Quyosh va Oy Tutilishi 3D:</strong> Oy orbitasini 0°–360° boshqarish, Umbra soya konusi va "Qonli Oy" effekti</li>
+          <li>🌍 <strong>Realistik Quyosh Tizimi & Galaktika:</strong> Atmosferali Yer, barcha 8 sayyora pasporti va 24 000 yulduzli Somon Yo'li</li>
+          <li>🛰️ <strong>Kepler Qonunlari & 11-Sinf Darslik:</strong> Elliptik orbita simulyatori va barcha 5 bob dasturi</li>
+          <li>🚀 <strong>Kosmik O'yinlar & AI Astronom:</strong> 1-kosmik tezlik raketa o'yini va sayyoralar topishmog'i</li>
+        </ul>
+        <div class="card-footer">
+          <span class="enter-btn">Astronomiya Bo'limiga Kirish →</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="apiModal">
+    <div class="modal-box">
+      <h3>🔑 Google Gemini AI Kalitini Ulash</h3>
+      <p>AI Ustoz ishlashi uchun Google AI Studio (Gemini) API kalitingizni kiriting:</p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeApiModal()">Yopish</button>
+        <button class="btn-primary" onclick="saveApiKey()">Saqlash</button>
+      </div>
+      <p class="api-note" id="apiStatusNote"></p>
+    </div>
+  </div>
+
+  <script src="js/core.js"></script>
+</body>
+</html>

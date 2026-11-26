@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fizika 3D & AI Laboratoriyasi (10–11-Sinf)</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="lab-body physics-theme">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <a href="index.html" class="back-btn">← Bosh Menyu</a>
+      <div class="brand-logo">⚡</div>
+      <div>
+        <h1>FIZIKA <span>LABORATORIYASI</span></h1>
+        <p>10–11-Sinf 3D Magnit, Formulalar Animatsiyasi, Darslik va AI</p>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <a href="astranomiya.html" class="switch-dept-btn">🪐 Astronomiyaga O'tish</a>
+      <div class="stat-pill">
+        <span class="stat-label">Unvon</span>
+        <span class="stat-val" id="userRank">Yosh Tadqiqotchi</span>
+      </div>
+      <div class="stat-pill xp-pill">
+        <span class="stat-label">XP Ball</span>
+        <span class="stat-val" id="userXP">0 XP</span>
+      </div>
+      <button class="btn-settings" onclick="openApiModal()">🔑 AI Kalit</button>
+    </div>
+  </header>
+
+  <!-- Sub Navigation Tabs -->
+  <nav class="sub-nav">
+    <button class="tab-btn active" data-tab="tab-magnet" onclick="switchTab('tab-magnet')">🧲 3D Magnit & Solenoid</button>
+    <button class="tab-btn" data-tab="tab-formulas" onclick="switchTab('tab-formulas')">📐 Formulalar & Animatsiyalar</button>
+    <button class="tab-btn" data-tab="tab-textbook" onclick="switchTab('tab-textbook')">📚 11-Sinf Fizika Darsligi</button>
+    <button class="tab-btn" data-tab="tab-ai" onclick="switchTab('tab-ai')">🤖 AI Fizika Ustoz</button>
+    <button class="tab-btn" data-tab="tab-games" onclick="switchTab('tab-games')">🎮 Fizika O'yinlari</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- TAB 1: TAKTIL 3D MAGNIT VA SOLENOID -->
+    <section id="tab-magnet" class="tab-panel active">
+      <div class="split-layout">
+        <div class="canvas-wrapper">
+          <div id="magnet3DContainer" class="three-box"></div>
+          <div class="canvas-overlay-top">
+            <span class="live-badge">🟢 INTERAKTIV 3D: Magnitlarni sichqoncha bilan ushlab sudrang!</span>
+          </div>
+          <div class="canvas-overlay-bottom" id="magnetForceReadout">
+            Holat: Magnit A va Magnit B orasidagi magnit o'zaro ta'sir kuchi kuzatilmoqda...
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <h3>🧲 3D Magnit & Elektromagnit Boshqaruvi</h3>
+          <div class="control-group">
+            <label>Rejimni tanlang:</label>
+            <div class="btn-row">
+              <button class="mode-btn active" id="btnModeBars" onclick="setMagnetMode('bars')">2 ta Doimiy Magnit</button>
+              <button class="mode-btn" id="btnModeSolenoid" onclick="setMagnetMode('solenoid')">3D Solenoid G'altak</button>
+            </div>
+          </div>
+
+          <div id="barsControls">
+            <div class="control-group">
+              <label>Magnitlar Qutblarini Almashtirish:</label>
+              <div class="btn-row">
+                <button class="action-btn" onclick="flipMagnet('A')">🔄 Magnit A (N ↔ S)</button>
+                <button class="action-btn" onclick="flipMagnet('B')">🔄 Magnit B (N ↔ S)</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>Magnit induksiya kuchi (B): <span id="magStrengthVal">1.0</span> T</label>
+              <input type="range" id="magStrength" min="0.4" max="2.5" step="0.1" value="1.0" oninput="updateMagnetParams()" />
+            </div>
+            <div class="control-group checkbox-row">
+              <label><input type="checkbox" id="showFieldLines" checked onchange="updateMagnetParams()" /> Magnit kuch chiziqlari (N → S)</label>
+              <label><input type="checkbox" id="showCompasses" checked onchange="updateMagnetParams()" /> 3D Kompas strelkalari</label>
+            </div>
+            <button class="btn-secondary full-width" onclick="resetMagnets()">↺ Magnitlarni Boshlang'ich Joyiga Qaytarish</button>
+          </div>
+
+          <div id="solenoidControls" style="display:none;">
+            <div class="control-group">
+              <label>Tok kuchi (I): <span id="solCurrentVal">5.0</span> A</label>
+              <input type="range" id="solCurrent" min="-10" max="10" step="0.5" value="5.0" oninput="updateSolenoidParams()" />
+            </div>
+            <div class="control-group">
+              <label>O'ramlar soni (N): <span id="solTurnsVal">12</span> ta</label>
+              <input type="range" id="solTurns" min="6" max="24" step="2" value="12" oninput="updateSolenoidParams()" />
+            </div>
+            <div class="control-group checkbox-row">
+              <label><input type="checkbox" id="solIronCore" checked onchange="updateSolenoidParams()" /> Temir o'zakni kiritish (μ ≈ 1000)</label>
+            </div>
+            <div class="formula-card mini">
+              <code>B = μ₀ · μ · (N / l) · I</code>
+              <p id="solenoidBReadout">Magnit induksiya: B = 15.7 mT</p>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <h4>💡 Fizik Qoida:</h4>
+            <p>Har xil nomli qutblar (<strong>N va S</strong>) o'zaro tortishadi, bir xil nomli qutblar (<strong>N–N</strong> yoki <strong>S–S</strong>) esa itariladi. Magnit kuch chiziqlari tashqarida <strong>N</strong> qutbdan chiqib, <strong>S</strong> qutbga kiradi.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORMULALAR VA JONLI ANIMATSIYALAR -->
+    <section id="tab-formulas" class="tab-panel">
+      <div class="split-layout">
+        <div class="canvas-wrapper">
+          <canvas id="physicsAnimCanvas" width="820" height="480"></canvas>
+          <div class="formula-overlay" id="formulaDisplayBox">
+            <h4 id="simTitle">Tomson Tebranish Konturi</h4>
+            <div class="math-eq" id="simFormula">T = 2π · √(L · C)</div>
+            <p id="simResult">Tebranish davri: T = 0.063 s | Chastota: ν = 15.9 Hz</p>
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <h3>📐 10–11-Sinf Fizika Simulyatorlari</h3>
+          <div class="sim-selector">
+            <button class="sim-pill active" onclick="selectPhysSim('thomson', this)">1. Tomson LC Konturi (11-sinf)</button>
+            <button class="sim-pill" onclick="selectPhysSim('photo', this)">2. Fotoeffekt Kvant (11-sinf)</button>
+            <button class="sim-pill" onclick="selectPhysSim('lens', this)">3. Yupqa Linza Optika (11-sinf)</button>
+            <button class="sim-pill" onclick="selectPhysSim('radio', this)">4. Radioaktiv Yemirilish (11-sinf)</button>
+            <button class="sim-pill" onclick="selectPhysSim('pendulum', this)">5. Matematik Mayatnik (10-sinf)</button>
+            <button class="sim-pill" onclick="selectPhysSim('gas', this)">6. Ideal Gaz Izoterma (10-sinf)</button>
+            <button class="sim-pill" onclick="selectPhysSim('ohm', this)">7. Om Qonuni Zanjiri (10-sinf)</button>
+          </div>
+
+          <div id="simSlidersContainer" class="sliders-area"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: 11-SINF FIZIKA DARSLIGI -->
+    <section id="tab-textbook" class="tab-panel">
+      <div class="section-header">
+        <h2>📚 11-Sinf Fizika Darsligi Mundarijasi (O'zbekiston Dasturi)</h2>
+        <p>Har bir bob ichidagi mavzular, asosiy formulalar va AI Ustoz yordamida tezkor tushuntirish olish imkoniyati.</p>
+      </div>
+      <div id="physicsChaptersList" class="chapters-grid"></div>
+    </section>
+
+    <!-- TAB 4: AI FIZIKA USTOZ -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="ai-container">
+        <div class="ai-header">
+          <div>
+            <h3>🤖 Gemini AI Fizika Ustozi</h3>
+            <p>10–11-sinf fizika masalalarini yozing yoki tayyor savollardan birini tanlang — qadam-baqadam formulalar bilan yechib beradi.</p>
+          </div>
+          <div class="quick-prompts">
+            <button onclick="askQuickPhys('Tomson formulasi asosida L=0.2 Gn va C=50 mkF bo‘lgan konturning tebranish davri va chastotasini toping.')">📝 LC Kontur masalasi</button>
+            <button onclick="askQuickPhys('Fotoeffekt uchun Eynshteyn formulasini tushuntirib bering va qizil chegara nima ekanini ayting.')">💡 Fotoeffekt nazariyasi</button>
+            <button onclick="askQuickPhys('Uran-235 yadrosining bo‘linish reaksiyasi va massa defektini misol bilan tushuntiring.')">☢️ Yadro fizikasi</button>
+          </div>
+        </div>
+        <div class="chat-box" id="physChatBox">
+          <div class="msg ai-msg">Assalomu alaykum! Men sizning <strong>10–11-sinf Fizika AI Ustozi</strong>man. Elektromagnit tebranishlar, Optika, Kvant yoki Yadro fizikasidan istalgan masala yoki savolni yozing!</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="physChatInput" placeholder="Masalani yoki savolni kiriting..." onkeypress="if(event.key==='Enter') sendPhysChat()" />
+          <button class="btn-primary" onclick="sendPhysChat()">Yuborish ➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FIZIKA O'YINLARI -->
+    <section id="tab-games" class="tab-panel">
+      <div class="game-container">
+        <div class="game-header">
+          <h3>🎮 Formula Viktorinasi (10–11-Sinf Fizika)</h3>
+          <p>To'g'ri formulani toping va har bir javob uchun <strong>+25 XP</strong> ball yig'ing!</p>
+        </div>
+        <div class="quiz-card" id="physQuizCard">
+          <div class="quiz-progress" id="physQuizMeta">Savol 1 / 8 • Joriy seriya: 0</div>
+          <h4 id="physQuizQuestion">Savol yuklanmoqda...</h4>
+          <div class="quiz-options" id="physQuizOptions"></div>
+          <div class="quiz-feedback" id="physQuizFeedback"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Modal -->
+  <div class="modal-overlay" id="apiModal">
+    <div class="modal-box">
+      <h3>🔑 Google Gemini AI Kalitini Ulash</h3>
+      <p>AI Ustoz ishlashi uchun Gemini API kalitingizni kiriting:</p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeApiModal()">Yopish</button>
+        <button class="btn-primary" onclick="saveApiKey()">Saqlash</button>
+      </div>
+      <p class="api-note" id="apiStatusNote"></p>
+    </div>
+  </div>
+
+  <script src="data/curriculum.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/physics.js"></script>
+</body>
+</html>
